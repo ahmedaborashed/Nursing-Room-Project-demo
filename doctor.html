@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ar" id="html-root">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Doctor</title>
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+
+<style>
+  #detailPanel h4 {
+    margin: 0 0 12px 0;
+    text-align: right;
+}
+
+.detail-panel.open {
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) scale(1) !important;
+}
+
+    #labelSelect {
+    color: var(--accent);   
+    font-weight: 700;
+    font-size: 15px;
+}
+  :root{
+    --bg:#0b0f14;
+    --panel:#0f1720;
+    --muted:#9aa6b2;
+    --accent:#7c3aed;         
+    --accent-2:#00d4ff;      
+    --card:#0b1116;
+    --glass: rgba(255,255,255,0.03);
+    --success:#27d07d;
+    --danger:#ff6b6b;
+    --glass-border: rgba(255,255,255,0.04);
+    --shadow: 0 8px 24px rgba(2,6,23,0.6);
+    --radius:12px;
+    --glass-blur: 8px;
+    --transition: 300ms cubic-bezier(.2,.9,.2,1);
+    --unread-badge-bg: #ff5a5f;
+  }
+
+.light {
+    --bg:#ffffff;
+    --panel:#ffffff;
+    --muted:#546370;
+    --accent:#2563eb;
+    --accent-2:#06b6d4;
+    --card:#ffffff;
+    --glass: rgba(10,14,20,0.02);
+    --glass-border: rgba(2,6,23,0.06);
+    --shadow: 0 8px 24px rgba(15,23,42,0.06);
+}
+
+.light html, 
+.light body {
+    background: #ffffff !important;
+    background-image: none !important;
+}
+
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter, "Segoe UI", Tahoma, Arial; background:linear-gradient(180deg,var(--bg), #071018); color:#e6eef6; transition: background var(--transition), color var(--transition); -webkit-font-smoothing:antialiased}
+  #app{min-height:100vh; display:flex; gap:18px; padding:20px; align-items:flex-start}
+
+  .topbar{
+    position:fixed; right:20px; top:18px; display:flex; gap:10px; z-index:999;
+  }
+  .icon-btn{
+    background:var(--panel); border:1px solid var(--glass-border); padding:8px 12px; border-radius:10px; cursor:pointer;
+    color:var(--muted); box-shadow:var(--shadow); display:inline-flex; gap:8px; align-items:center; transition:all var(--transition);
+  }
+  .icon-btn:hover{ transform:translateY(-3px); color:var(--accent-2); border-color:rgba(124,58,237,0.18) }
+
+  .sidebar{ width:320px; flex-shrink:0; position:relative; transform:translateY(6px); }
+  .main{ flex:1; }
+
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border: 1px solid var(--glass-border);
+    padding:16px; border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:16px;
+  }
+  h3{ margin:0 0 10px 0; color:#2563eb; font-weight:600; font-size:15px }
+
+  .search{
+    width:100%; display:flex; gap:8px; align-items:center;
+  }
+  .search input{
+    width:100%; padding:10px 12px; border-radius:10px; background:transparent; border:1px solid var(--glass-border);
+    color:inherit; outline:none; transition:all var(--transition)
+  }
+  ul#patientsUl{ list-style:none; padding:8px 4px; margin:6px 0 0 0; max-height:66vh; overflow:auto }
+  li.patient{
+    display:flex; gap:10px; align-items:center; padding:10px; border-radius:10px; cursor:pointer; transition:all var(--transition);
+    border:1px solid transparent; position:relative;
+  }
+  li.patient:hover{ background: linear-gradient(90deg, rgba(124,58,237,0.06), rgba(0,212,255,0.02)); transform:translateX(6px); border-color:rgba(124,58,237,0.06) }
+  .avatar{ width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); display:flex; align-items:center; justify-content:center; font-weight:700; color:#021019; position:relative }
+  .pname{ font-size:14px; color:#e6f3ff; font-weight:600 }
+  .psub{ font-size:12px; color:var(--muted) }
+
+  .unread-badge{
+    position:absolute; top:8px; left:8px; min-width:20px; height:20px; line-height:20px; padding:0 6px; border-radius:12px;
+    font-size:12px; color:white; background:var(--unread-badge-bg); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(124,58,237,0.35); }
+    70% { box-shadow: 0 0 0 10px rgba(124,58,237,0); }
+    100% { box-shadow: 0 0 0 0 rgba(124,58,237,0); }
+  }
+  .avatar.pulse { animation: pulse 1.6s infinite; }
+
+  #chatBox{ height:320px; overflow:auto; padding:12px; background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005)); border-radius:10px; border:1px solid var(--glass-border) }
+.bubble {
+    display: block !important;   
+    width: fit-content;          
+    max-width: 80%;               
+    margin: 10px 0;               
+    padding: 10px 12px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(2,6,23,0.45);
+    word-break: break-word;
+}
+
+.bubble-left {
+    background: rgba(255,255,255,0.05);
+    margin-right: auto !important;
+    border-top-left-radius: 4px;
+}
+
+.bubble-right {
+    background: linear-gradient(90deg, rgba(124,58,237,0.20), rgba(0,212,255,0.10));
+    color: #021019;
+    margin-left: auto !important;
+    border-top-right-radius: 4px;
+}
+
+.bubble-left{
+    background:#1e293b;   
+    color:#ffffff;        
+    border-top-left-radius:4px;
+    border-radius:12px;
+}
+.bubble-right{
+    background:#7c3aed;   
+    color:#ffffff;        
+    margin-left:auto;
+    border-radius:12px;
+}
+
+  @keyframes pop { from{ transform:translateY(6px); opacity:0 } to{ transform:none; opacity:1 } }
+
+  .chat-controls{ display:flex; gap:8px; margin-top:10px; align-items:center }
+  .chat-controls input[type="text"], .chat-controls input[type="file"], textarea{
+    background:transparent; border:1px solid var(--glass-border); padding:10px; border-radius:10px; color:inherit; outline:none;
+  }
+  .btn{
+    background:linear-gradient(90deg,var(--accent), var(--accent-2)); border:none; padding:10px 14px; border-radius:10px; color:#021019; font-weight:700; cursor:pointer; transition:all var(--transition);
+  }
+  .btn:hover{ transform:translateY(-3px); box-shadow:0 10px 30px rgba(124,58,237,0.12) }
+
+  .logout{
+    background:transparent; color:var(--danger); border:1px solid rgba(255,90,90,0.08); padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700;
+  }
+
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
+  .form-grid input, .form-grid textarea, select{ width:100%; padding:10px; border-radius:8px; border:1px solid var(--glass-border); background:transparent; color:green; outline:none }
+
+  canvas{ border-radius:8px; background:transparent }
+
+.detail-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+    width: 450px;
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 20px;
+    z-index: 9999;
+    transition: 0.3s ease;
+}
+
+.detail-panel.open {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+  .detail-panel.open { right: 20px; }
+  .detail-panel h4 { margin-top:0; color:#eaf4ff }
+  .detail-row { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px dashed rgba(255,255,255,0.02); color:var(--muted) }
+
+  .detail-close { position:absolute; left:10px; top:10px; background:transparent; border:none; color:var(--muted); cursor:pointer; padding:8px; border-radius:8px; }
+
+  @media (max-width:940px){
+    #app{ padding:14px; flex-direction:column }
+    .sidebar{ width:100% }
+    .main{ width:100% }
+    .detail-panel { width:100%; right:-100%; border-radius:12px 12px 0 0; top:auto; bottom:0; height:60vh; left:0; }
+    .detail-panel.open { right:0; left:0; }
+  }
+
+  .muted{ color:var(--muted); font-size:13px }
+
+  .active-chat { outline:2px solid rgba(124,58,237,0.12); border-radius:10px }
+    .doc-name {
+        font-weight: 700;
+        color: #e6eefe;   
+    }
+
+    .light .doc-name {
+        color: #000000;   
+    }
+
+    .light .muted {
+        color: #555 !important;
+    }
+
+    .pname {
+        color: #e6eefe;
+    }
+
+    .light .pname {
+        color: #000000 !important;
+    }
+
+    .psub {
+        color: var(--muted);
+    }
+
+    .light .psub {
+        color: #555 !important;
+    }
+
+#overlayBlur {
+    position: fixed;
+    inset: 0;
+    backdrop-filter: blur(6px);
+    background: rgba(0,0,0,0.45);
+    z-index: 999;
+    display: none;
+}
+
+.detail-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+    width: 420px;
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 20px;
+    z-index: 10000;
+    transition: 0.3s ease;
+}
+
+.detail-panel.open {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.08);
+    color: var(--muted);
+}
+
+.detail-close {
+    position:absolute;
+    left:10px;
+    top:10px;
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    cursor:pointer;
+    padding:8px;
+}
+#detailName {
+    color: #ffffff;  
+    font-weight: 800;
+    font-size: 18px;
+}
+
+.light #detailName {
+    color: #000000;
+}
+
+.side-btn {
+    width: 100%;
+    text-align: right;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: var(--panel);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    transition: 0.3s;
+}
+
+.side-btn:hover {
+    background: rgba(124,58,237,0.12);
+    color: #fff;
+    transform: translateX(-5px);
+}
+
+.side-btn i {
+    font-size: 15px;
+    color: var(--accent);
+}
+
+</style>
+</head>
+
+<body>
+  <div class="topbar" role="toolbar" aria-label="controls">
+    <button class="icon-btn" id="notifyPermissionBtn" title="Enable notifications"><i class="fa fa-bell"></i> <span id="notifyText"></span></button>
+    <button class="icon-btn" id="themeBtn" title="Toggle Theme"><i class="fa fa-moon"></i> <span id="themeText"></span></button>
+    <button class="icon-btn" id="langBtn" title="Toggle Language"><i class="fa fa-language"></i> <span id="langText"></span></button>
+  </div>
+
+  <div id="app">
+    <aside class="sidebar">
+
+    <div class="card">
+        <h3 id="menuTitle"></h3>
+
+        <button class="side-btn">
+            <i class="fa fa-home"></i> <span id="btnHome"></span>
+        </button>
+
+        <button class="side-btn">
+            <i class="fa fa-user-doctor"></i> <span id="btnDoctorInfo"></span>
+        </button>
+
+        <button class="side-btn">
+            <i class="fa fa-sign-out-alt"></i> <span id="btnLogout"></span>
+        </button>
+    </div>
+
+    <div class="card" id="patientsCard">
+        <h3 id="patientsTitle"></h3>
+
+        <div class="search">
+          <input id="searchBox" placeholder="ابحث...">
+          <button class="icon-btn" title="الفلتر"><i class="fa fa-filter"></i></button>
+        </div>
+
+        <ul id="patientsUl"></ul>
+    </div>
+
+    </aside>
+
+
+    <main class="main">
+      <section class="card" aria-labelledby="chatHeader">
+        <h3 id="chatHeader"></h3>
+
+        <div id="chatBox" aria-live="polite"></div>
+
+        <div class="chat-controls" style="margin-top:10px">
+          <input id="msgInput" type="text" placeholder="اكتب رسالة..." style="flex:1">
+          <input
+            type="file"
+            id="imgInput"
+            accept="image/*"
+            style="display:none"
+           
+          />
+
+          <button class="btn">📷</button>
+          <button class="btn"></button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="presTitle">
+        <h3 id="presTitle"></h3>
+
+        <label id="labelSelect"></label>
+        <select id="presPatientSelect" style="width:100%;margin:8px 0 12px 0"></select>
+
+        <div class="form-grid">
+          <input id="medName" placeholder="اسم الدواء">
+          <input id="dosage" placeholder="الجرعة">
+          <input id="timesPerDay" placeholder="مرات يومياً">
+          <input id="durationDays" placeholder="المدة (أيام)">
+        </div>
+
+        <textarea id="presNotes" placeholder="ملاحظات" style="width:100%;height:90px;margin-top:8px"></textarea>
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn"></button>
+          <button class="icon-btn"><i class="fa fa-eraser"></i> <span></span></button>
+          <button class="icon-btn" title="فتح صفحة المريض"><i class="fa fa-id-card"></i></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 id="chartTitle"></h3>
+
+        <select id="chartMetric" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--glass-border);margin-bottom:8px">
+          <option value=""></option>
+          <option value="glucose">السكر</option>
+          <option value="blood_pressure">الضغط</option>
+          <option value="heart_rate">النبض</option>
+        </select>
+
+        <div style="display:flex;gap:8px">
+          <button class="btn"></button>
+          <button class="icon-btn"></button>
+        </div>
+
+        <canvas id="doctorChart" style="width:100%;height:320px;margin-top:12px"></canvas>
+      </section>
+
+    </main>
+  </div>
+
+  <aside id="detailPanel" class="detail-panel" aria-hidden="true">
+    <button class="detail-close"><i class="fa fa-times"></i></button>
+    <h4 id="detailName"></h4>
+
+    <div class="detail-row"><div id="lblName"></div><div id="d_name">—</div></div>
+    <div class="detail-row"><div id="lblPhone"></div><div id="d_phone">—</div></div>
+    <div class="detail-row"><div id="lblAddress"></div><div id="d_address">—</div></div>
+</aside>
+
+
+<div id="overlayBlur"></div>
+<div id="doctorInfoPanel" class="detail-panel">
+    <button class="detail-close"><i class="fa fa-times"></i></button>
+
+    <h4 id="docInfoName">—</h4>
+
+    <div class="detail-row"><div>عدد المرضى:</div><div id="docInfoPatients">—</div></div>
+    <div class="detail-row"><div>الهاتف:</div><div id="docInfoPhone">—</div></div>
+    <div class="detail-row"><div>البريد:</div><div id="docInfoEmail">—</div></div>
+    <div class="detail-row"><div>العنوان:</div><div id="docInfoAddress">—</div></div>
+    <div class="detail-row"><div>القسم:</div><div id="docInfoDept">—</div></div>
+</div>
+
+<div style="height:64px"></div><div style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:rgba(9,12,20,.94);backdrop-filter:blur(8px);display:flex;align-items:center;gap:4px;padding:8px 12px;overflow-x:auto;font:12.5px/1.2 Arial,sans-serif;box-shadow:0 -6px 20px rgba(0,0,0,.25)">
+<span style="color:#94a3b8;padding:0 10px 0 4px;white-space:nowrap">Demo · design only</span><a href="index.html" style="color:#c7d2fe;text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap">Login</a><a href="patient.html" style="color:#c7d2fe;text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap">Patient</a><a href="doctor.html" style="color:#c7d2fe;text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap">Doctor</a><a href="administrative.html" style="color:#c7d2fe;text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap">Administration</a><a href="owner.html" style="color:#c7d2fe;text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap">Owner</a></div>
+</body>
+</html>
